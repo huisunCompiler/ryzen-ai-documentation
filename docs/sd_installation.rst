@@ -6,7 +6,8 @@ Ryzen AI 1.9.5 includes preview Stable Diffusion demos that run on the AMD NPU.
 The demos cover image-to-image (ControlNet Canny, pose, tile, and depth, plus
 Segmind-Vega without ControlNet), text-to-image, and SD3.0 inpainting.
 Commands for each pipeline are in :doc:`sd_demo`. Medusa (MDS) uses a separate
-set of ``-medusa`` models; see :ref:`medusa-models`.
+set of ``-medusa`` models, including Wan2.1 text-to-video, and adds a ComfyUI
+interface; see :ref:`medusa-models`.
 
 Models download from Hugging Face on first use. SD3.0 and SD3.5 also require a
 Hugging Face login, and you may need to accept the license on the model card
@@ -68,13 +69,17 @@ Installation Steps
    - `SD3.0 <https://huggingface.co/stabilityai/stable-diffusion-3-medium-amdnpu>`_
    - `SD3.5 <https://huggingface.co/stabilityai/stable-diffusion-3.5-medium-amdnpu>`_
 
-   Medusa (MDS) repositories use the ``-medusa`` suffix. Z-Image-Turbo and
-   FLUX.3-Klein are Medusa-only. See `Medusa (MDS) models`_.
+   Medusa (MDS) repositories use the ``-medusa`` suffix. Z-Image-Turbo,
+   Z-Image-Base, FLUX.3-Klein, Ideogram 4, and Wan2.1 are Medusa-only. See
+   `Medusa (MDS) models`_.
 
    - `SD1.5 <https://huggingface.co/amd/stable-diffusion-1.5-amdnpu-medusa>`_
    - `FLUX.2-Klein-4B <https://huggingface.co/amd/FLUX.2-klein-4B-amdnpu-medusa>`_
    - `FLUX.3-Klein <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
    - `Z-Image-Turbo <https://huggingface.co/amd/Z-Image-Turbo-amdnpu-medusa>`_
+   - `Z-Image-Base <https://huggingface.co/amd/Z-Image-amdnpu-medusa>`_
+   - `Ideogram 4 <https://huggingface.co/amd/ideogram4-amdnpu-medusa>`_
+   - `Wan2.1-T2V-1.3B <https://huggingface.co/amd/Wan2.1-T2V-1.3B-amdnpu-medusa>`_
    - `Segmind-Vega <https://huggingface.co/amd/segmind-vega-amdnpu-medusa>`_
    - `SDXL-Turbo <https://huggingface.co/amd/sdxl-turbo-amdnpu-medusa>`_
    - `SDXL-Base <https://huggingface.co/amd/sdxl-base-amdnpu-medusa>`_
@@ -82,7 +87,31 @@ Installation Steps
    - `DreamShaper XL Lightning <https://huggingface.co/amd/dreamshaper-xl-lightning-amdnpu-medusa>`_
    - `Playground v2.5 <https://huggingface.co/amd/playground-v2.5-1024px-aesthetic-amdnpu-medusa>`_
    - `FLUX.1-Schnell <https://huggingface.co/amd/FLUX.1-schnell-amdnpu-medusa>`_
+   - `SD3.0 <https://huggingface.co/amd/stable-diffusion-3-medium-amdnpu-medusa>`_
    - `SD3.5-Medium <https://huggingface.co/amd/stable-diffusion-3.5-medium-amdnpu-medusa>`_
+
+4. Optional: install the GenAI-SD nodes into ComfyUI to use a graphical interface.
+   ComfyUI is a separate download. With the environment active, run from the
+   ``GenAI-SD`` directory:
+
+   .. code-block:: powershell
+
+      python -m pip install -r comfyui\requirements.txt
+      python scripts\install_comfyui_nodes.py D:\path\to\ComfyUI
+
+   Without a path, the script uses ``COMFYUI_ROOT`` and then a sibling
+   ``..\ComfyUI`` directory. It does four things:
+
+   * Links the ``genai_sd`` custom node into ``<ComfyUI>\custom_nodes``.
+   * Links the ``ComfyUI-NPU-Monitor`` custom node there as well. It draws live
+     NPU utilization and memory on the canvas (Windows only).
+   * Copies the example workflows to ``<ComfyUI>\user\default\workflows\genai_sd``.
+   * Copies the test images the workflows open into ``<ComfyUI>\input``.
+
+   Add ``--copy`` to copy the nodes instead of linking them. If either node
+   folder already exists in ``custom_nodes`` as a real folder, move it aside and
+   run the script again. Restart ComfyUI afterwards. Running it is described in
+   :ref:`comfyui-run`.
 
 
 .. _supported-models:
@@ -189,9 +218,10 @@ The pairs are listed in `Dynamic resolution (DynRes)`_.
 Medusa (MDS) models
 ===================
 
-On Medusa (MDS), pass a ``model_id`` that ends with ``-medusa``. Z-Image-Turbo
-and FLUX.3-Klein are available only on Medusa. Default steps are the ``-n``
-value. Commands are in :ref:`medusa-models`.
+On Medusa (MDS), pass a ``model_id`` that ends with ``-medusa``. Z-Image-Turbo,
+Z-Image-Base, FLUX.3-Klein, Ideogram 4, and Wan2.1 are available only on
+Medusa. Resolutions are width x height. Default steps are the ``-n`` value.
+Commands are in :ref:`medusa-models`.
 
 .. list-table:: Medusa M1.0.3-Beta models
    :header-rows: 1
@@ -219,9 +249,9 @@ value. Commands are in :ref:`medusa-models`.
      - 4
      - `amd/FLUX.2-klein-4B-amdnpu-medusa <https://huggingface.co/amd/FLUX.2-klein-4B-amdnpu-medusa>`_
    * - FLUX.3-Klein
-     - t2i
+     - t2i, i2i (1 or 2 inputs)
      - 1024x1024
-     - No
+     - Yes (any multiple of 16)
      - No
      - 16
      - `amd/flux-3-image-klein-amdnpu-medusa <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
@@ -232,6 +262,27 @@ value. Commands are in :ref:`medusa-models`.
      - No
      - 9
      - `amd/Z-Image-Turbo-amdnpu-medusa <https://huggingface.co/amd/Z-Image-Turbo-amdnpu-medusa>`_
+   * - Z-Image-Base
+     - t2i
+     - 736x1280
+     - No
+     - Yes
+     - 50
+     - `amd/Z-Image-amdnpu-medusa <https://huggingface.co/amd/Z-Image-amdnpu-medusa>`_
+   * - Ideogram 4
+     - t2i
+     - 1024x1024
+     - Yes (2 resolutions)
+     - Yes
+     - 48
+     - `amd/ideogram4-amdnpu-medusa <https://huggingface.co/amd/ideogram4-amdnpu-medusa>`_
+   * - Wan2.1-T2V-1.3B
+     - t2v (81 frames, 16 fps)
+     - 832x480 (480P)
+     - No
+     - Yes
+     - 50
+     - `amd/Wan2.1-T2V-1.3B-amdnpu-medusa <https://huggingface.co/amd/Wan2.1-T2V-1.3B-amdnpu-medusa>`_
    * - Segmind-Vega
      - t2i, i2i
      - 1024x1024
@@ -281,6 +332,13 @@ value. Commands are in :ref:`medusa-models`.
      - Yes
      - 4
      - `amd/FLUX.1-schnell-amdnpu-medusa <https://huggingface.co/amd/FLUX.1-schnell-amdnpu-medusa>`_
+   * - SD3.0
+     - t2i, ControlNet, inpainting
+     - 1024x1024
+     - Yes (20 resolutions)
+     - Yes
+     - 8
+     - `amd/stable-diffusion-3-medium-amdnpu-medusa <https://huggingface.co/amd/stable-diffusion-3-medium-amdnpu-medusa>`_
    * - SD3.5-Medium
      - t2i
      - 1024x1024
@@ -297,10 +355,14 @@ Dynamic resolution (DynRes)
 Pass width and height with ``-W`` and ``-H``. For example, 1152x928 is
 ``-W 1152 -H 928``. Every side is a multiple of 32, and the batch size is 1.
 
-SDXL-Turbo accepts the 5 resolutions below. Every other DynRes pipeline accepts
-the 20. Medusa FLUX.2-Klein-4B also accepts the 11 sizes after that table, for
-text-to-image and for image-to-image. The Medusa model table in
-:ref:`medusa-supported-models` shows which set each Medusa model uses.
+SDXL-Turbo accepts the 5 resolutions below. Medusa Ideogram 4 accepts only
+1024x1024 and 512x512. Medusa FLUX.3-Klein accepts any width and height that
+are multiples of 16, up to 1024x1024 pixels in area; the pipeline keeps the
+aspect ratio and may reduce a size to fit the NPU limits. Every other DynRes
+pipeline, including Medusa SD3.0, accepts the 20. Medusa FLUX.2-Klein-4B also
+accepts the 11 sizes after that table, for text-to-image and for image-to-image.
+The Medusa model table in :ref:`medusa-supported-models` shows which set each
+Medusa model uses.
 
 **5 resolutions (SDXL-Turbo)**
 

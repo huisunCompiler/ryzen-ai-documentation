@@ -24,8 +24,9 @@ Each example calls ``run.py`` and passes a Hugging Face model id with
 ``--model_id``. Flag details are in the ``README.md`` file in the ``GenAI-SD``
 directory.
 
-Medusa M1.0.3-Beta adds its own public NPU models, including Z-Image-Turbo and
-FLUX.3-Klein, plus dynamic resolution and NPU preemption. See
+Medusa M1.0.3-Beta adds its own public NPU models, including Wan2.1 text-to-video,
+Z-Image, Ideogram 4, and FLUX.3-Klein, plus SD3.0 ControlNet and inpainting,
+dynamic resolution, NPU preemption, and ComfyUI support. See
 :ref:`medusa-models`.
 
 Image-to-Image with ControlNet
@@ -138,7 +139,16 @@ the Hugging Face license on its model card.
 
 What is new in M1.0.3-Beta:
 
-* **New models:** Z-Image-Turbo and FLUX.3-Klein. Both are text-to-image only, at 1024x1024.
+* **Wan2.1-T2V-1.3B text-to-video:** the DiT runs on the NPU. The pipeline generates 480P
+  (832x480) video of 81 frames at 16 fps, about 5 s, and saves it as an MP4 file.
+* **Z-Image:** Z-Image-Base is text-to-image at 736x1280. Z-Image-Turbo is text-to-image at
+  1024x1024.
+* **Ideogram 4:** text-to-image at 1024x1024 and 512x512.
+* **FLUX.3-Klein:** text-to-image, plus image-to-image with one or two input images, like
+  FLUX.2-Klein. Any width and height that are multiples of 16 are accepted.
+* **SD3.0 ControlNet and inpainting:** the same 20 resolutions as on Strix and Krackan.
+* **ComfyUI:** the GenAI-SD nodes and the NPU Monitor node install into ComfyUI with one
+  script. See `Running in ComfyUI`_.
 * **Dynamic resolution:** most pipelines accept several resolutions and aspect ratios. See :ref:`Dynamic resolution (DynRes) <dynres>`.
 * **Preemption:** most pipelines can yield the NPU to another workload. A request waits at most 100 ms at DPM1 (480 MHz). See `Preemption`_.
 * **Model cache:** set ``RYZENAI_GENAI_SD_MODELS_ROOT`` to download and load models from another directory. See :ref:`installation-steps`.
@@ -179,8 +189,9 @@ Preemption
 ----------
 
 Models marked "Yes" in the Preemption column of :ref:`medusa-supported-models`
-can be interrupted so the NPU can run another workload, then resumed. SD1.5,
-FLUX.3-Klein, and Z-Image-Turbo do not support preemption in M1.0.3-Beta.
+can be interrupted so the NPU can run another workload, then resumed. This
+includes Wan2.1, Z-Image-Base, Ideogram 4, and SD3.0. SD1.5, FLUX.3-Klein, and
+Z-Image-Turbo do not support preemption in M1.0.3-Beta.
 
 A preemption request waits at most 100 ms at DPM1 (480 MHz).
 
@@ -233,17 +244,57 @@ Pass any size from :ref:`Dynamic resolution (DynRes) <dynres>` with ``-H`` and `
    python run.py --model_id "amd/FLUX.2-klein-4B-amdnpu-medusa" -n 4 -H 928 -W 1152 --prompt "a beautiful landscape"
    python run.py --model_id "amd/FLUX.2-klein-4B-amdnpu-medusa" -n 4 -H 768 -W 1024 --prompt "Change the dress to red" --edit_image_path ".\assets\flux2_img2.png"
 
-**Z-Image-Turbo**
+**Z-Image-Turbo and Z-Image-Base**
+
+Z-Image-Turbo runs at 1024x1024. Z-Image-Base runs at 736x1280 (``-W 736 -H 1280``)
+with a guidance scale of 4.0.
 
 .. code-block:: powershell
 
    python run.py --model_id "amd/Z-Image-Turbo-amdnpu-medusa" -H 1024 -W 1024 -n 9 --seed 42 --prompt "Young Chinese woman in red Hanfu, intricate embroidery. Impeccable makeup, red floral forehead pattern. Elaborate high bun, golden phoenix headdress, red flowers, beads. Holds round folding fan with lady, trees, bird. Soft-lit outdoor night background, silhouetted tiered pagoda, blurred colorful distant lights."
+   python run.py --model_id "amd/Z-Image-amdnpu-medusa" -H 1280 -W 736 -n 50 --guidance_scale 4.0 --seed 42 --prompt "A cozy reading nook by a rain-streaked window, warm lamp light, a cat asleep on a knitted blanket, soft film photography"
+
+**Ideogram 4**
+
+Ideogram 4 runs at 1024x1024 or 512x512. It takes a JSON caption as the prompt. A
+plain-text prompt returns an "Image blocked by safety filter" image. There is no
+negative prompt. Without ``--prompt``, ``run.py`` uses a built-in JSON caption.
+
+.. code-block:: powershell
+
+   python run.py --model_id "amd/ideogram4-amdnpu-medusa" -H 1024 -W 1024 -n 48 --guidance_scale 7.0
+   python run.py --model_id "amd/ideogram4-amdnpu-medusa" -H 512 -W 512 -n 48 --guidance_scale 7.0
+
+**Wan2.1 text-to-video**
+
+Wan2.1-T2V-1.3B runs its DiT on the NPU. It generates 480P video (832x480) of 81
+frames at 16 fps, about 5 s. ``--num_frames`` and ``--fps`` set the frame count and
+the frame rate, and default to 81 and 16. The video is saved as an MP4 file under
+the output directory, and ``run.py`` prints a ``[Video saved]`` line with its path.
+
+.. code-block:: powershell
+
+   python run.py --model_id "amd/Wan2.1-T2V-1.3B-amdnpu-medusa" -H 480 -W 832 -n 50 --num_frames 81 --fps 16 --prompt "A cat walks on the grass."
+
+**SD3.0 ControlNet and inpainting**
+
+SD3.0 on Medusa supports text-to-image, ControlNet, and inpainting with the same
+flags as the examples under `Image-to-Image with ControlNet`_ and `Inpainting`_. It
+accepts the 20 resolutions in :ref:`Dynamic resolution (DynRes) <dynres>`.
+
+.. code-block:: powershell
+
+   python run.py -C None --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 1024 -W 1024 --prompt "a beautiful landscape"
+   python run.py -C canny --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 1024 -W 1024 --control_image_path .\ref\canny.jpg
+   python run.py -C canny --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 768 -W 1024 --control_image_path .\ref\canny.jpg
+   python run.py -C Inpainting --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 1024 -W 1024 --prompt "holiday" --control_image_path .\ref\inpainting\origin.jpg --control_mask_path .\ref\inpainting\mask.jpg
 
 **FLUX.2-Klein-4B and FLUX.3-Klein**
 
-FLUX.2-Klein-4B text-to-image, one-image edit, and two-image edit share one
-repository. Pass one path to ``--edit_image_path`` for a single input, or two
-paths for two inputs. FLUX.3-Klein is text-to-image only.
+FLUX.2-Klein-4B and FLUX.3-Klein each share one repository for text-to-image,
+one-image edit, and two-image edit. Pass one path to ``--edit_image_path`` for a
+single input, or two paths for two inputs. FLUX.3-Klein accepts any width and height
+that are multiples of 16, up to 1024x1024 pixels in area.
 
 .. code-block:: powershell
 
@@ -252,6 +303,9 @@ paths for two inputs. FLUX.3-Klein is text-to-image only.
    python run.py --model_id "amd/FLUX.2-klein-4B-amdnpu-medusa" -H 1024 -W 1024 -n 4 --prompt "Replace the astronaut in image 1 with the girl in image 2" --edit_image_path ".\assets\flux2_img1.png" ".\assets\flux2_img2.png"
 
    python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "A beautiful anime girl with long silver hair and blue eyes, wearing a flowing white dress, standing in a field of flowers under a golden sunset."
+   python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "Change the dress to red" --edit_image_path ".\assets\flux2_img2.png"
+   python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "Replace the astronaut in image 1 with the girl in image 2" --edit_image_path ".\assets\flux2_img1.png" ".\assets\flux2_img2.png"
+   python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 720 -W 1280 --prompt "A beautiful anime girl with long silver hair and blue eyes, wearing a flowing white dress, standing in a field of flowers under a golden sunset."
 
 **Segmind-Vega (i2i, no ControlNet path)**
 
@@ -265,8 +319,8 @@ the result.
 
 .. note::
 
-   ``test\assets`` holds images for several examples. Medusa commands use only the
-   paths shown above.
+   ``test\assets`` and ``test\ref`` hold images for several examples. Medusa commands
+   use only the paths shown above.
 
 Output logs
 -----------
@@ -283,4 +337,32 @@ Each run prints:
   seconds, and memory in MB
 * total load time and memory, grouped by device
 * pipeline execution time
-* an ``[Image saved] <path>`` line for each image
+* an ``[Image saved] <path>`` line for each image, or a ``[Video saved] <path>`` line for
+  each Wan2.1 video
+
+.. _comfyui-run:
+
+Running in ComfyUI
+------------------
+
+Install the GenAI-SD nodes first (see :ref:`installation-steps`). Then start ComfyUI
+from the copy you installed into. Keep ``--cpu``: it only selects the ComfyUI backend,
+and inference still runs on the NPU.
+
+.. code-block:: powershell
+
+   python D:\path\to\ComfyUI\main.py --cpu
+
+The example workflows are in the saved workflows list under ``genai_sd``, and in the
+templates of the GenAI-SD custom node. ``medusa_*`` workflows are for Medusa and
+``stx_*`` workflows are for Strix and Krackan. Each workflow has a note with the
+matching ``run.py`` command.
+
+Wire the nodes as **Load GenAI-SD NPU Pipeline**, then **GenAI-SD NPU Sampler**, then
+**Save Image**. In the loader, ``model_id`` and ``mode`` are the same as
+``run.py --model_id`` and ``-C``, so a ``model_id`` that works with ``run.py`` works
+here.
+
+The NPU Monitor node shows live NPU utilization and memory on the canvas. Its
+**Release** button frees the NPU models that the GenAI-SD loader holds. The next run
+loads them again.
