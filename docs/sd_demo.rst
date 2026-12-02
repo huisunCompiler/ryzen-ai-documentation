@@ -45,7 +45,7 @@ A minimal Canny run:
 
 If you omit ``--control_image_path``, this example uses ``.\ref\canny.jpg``.
 Images are written to ``generated_images`` unless you set ``--output_path``,
-for example ``--output_path C:\Users\<username>\Documents\generated_images``.
+for example to any folder you have write access to.
 
 
 **SD1.5 ControlNet Canny (i2i-canny)**
@@ -345,13 +345,15 @@ Each run prints:
 Running in ComfyUI
 ------------------
 
-Install the GenAI-SD nodes first (see :ref:`installation-steps`). Then start ComfyUI
-from the copy you installed into. Keep ``--cpu``: it only selects the ComfyUI backend,
-and inference still runs on the NPU.
+Install the GenAI-SD nodes first (see :ref:`installation-steps`). ComfyUI is not
+included with GenAI-SD. Clone it from
+`comfy-org/comfyui <https://github.com/comfy-org/comfyui>`_ yourself. Then start ComfyUI
+from the folder you installed the nodes into. Replace ``<ComfyUI>`` with that folder.
+Keep ``--cpu``: it only selects the ComfyUI backend, and inference still runs on the NPU.
 
 .. code-block:: powershell
 
-   python D:\path\to\ComfyUI\main.py --cpu
+   python <ComfyUI>\main.py --cpu
 
 The example workflows are in the saved workflows list under ``genai_sd``, and in the
 templates of the GenAI-SD custom node. ``medusa_*`` workflows are for Medusa and

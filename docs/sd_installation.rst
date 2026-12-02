@@ -45,10 +45,10 @@ Installation Steps
 
    .. code-block:: powershell
 
-      $env:RYZENAI_GENAI_SD_MODELS_ROOT = "D:\sd_models"
+      $env:RYZENAI_GENAI_SD_MODELS_ROOT = "<folder you have write access to>"
 
    Pass ``--output_path`` to store generated images outside the install tree,
-   for example ``--output_path C:\Users\<username>\Documents\generated_images``.
+   for example to any folder you have write access to.
    You can instead copy the whole ``GenAI-SD`` directory to a writable location
    and run ``run.py`` from that copy.
 
@@ -91,16 +91,24 @@ Installation Steps
    - `SD3.5-Medium <https://huggingface.co/amd/stable-diffusion-3.5-medium-amdnpu-medusa>`_
 
 4. Optional: install the GenAI-SD nodes into ComfyUI to use a graphical interface.
-   ComfyUI is a separate download. With the environment active, run from the
-   ``GenAI-SD`` directory:
+   ComfyUI is not included. Clone it yourself from
+   `comfy-org/comfyui <https://github.com/comfy-org/comfyui>`_ into a folder of your
+   choice:
+
+   .. code-block:: powershell
+
+      git clone https://github.com/comfy-org/comfyui <ComfyUI>
+
+   Then, with the environment active, run the following from the ``GenAI-SD``
+   directory. Replace ``<ComfyUI>`` with the path of the folder you cloned:
 
    .. code-block:: powershell
 
       python -m pip install -r comfyui\requirements.txt
-      python scripts\install_comfyui_nodes.py D:\path\to\ComfyUI
+      python scripts\install_comfyui_nodes.py <ComfyUI>
 
-   Without a path, the script uses ``COMFYUI_ROOT`` and then a sibling
-   ``..\ComfyUI`` directory. It does four things:
+   If you leave out the path, the script uses the ``COMFYUI_ROOT`` environment
+   variable, and then a sibling ``..\ComfyUI`` directory. It does four things:
 
    * Links the ``genai_sd`` custom node into ``<ComfyUI>\custom_nodes``.
    * Links the ``ComfyUI-NPU-Monitor`` custom node there as well. It draws live
