@@ -25,12 +25,50 @@ Each example calls ``run.py`` and passes a Hugging Face model id with
 directory.
 
 Medusa M1.0.3 adds its own public NPU models, including Wan2.1 text-to-video,
-Z-Image, Ideogram 4, and FLUX.3-Klein, plus SD3.0 ControlNet and inpainting,
+Z-Image, Ideogram 4, and Flux.3-Image-Klein, plus SD3.0 ControlNet and inpainting,
 dynamic resolution, NPU preemption, and ComfyUI support. See
 :ref:`medusa-models`.
 
-Image-to-Image with ControlNet
+AIE2P platforms (STX, KRK, GPT)
 ===============================
+
+The text-to-image, image-to-image, and inpainting examples in this section run
+on the AIE2P platforms: Strix (STX), Krackan Point (KRK), and Gorgon Point (GPT).
+Pass a ``model_id`` that does not end with ``-medusa``. Medusa (MDS) models are
+in :ref:`medusa-models`.
+
+Text-to-Image
+-------------
+
+Text-to-image generation uses a text prompt and no control image. The examples
+below cover SD1.5, SD-Turbo, and SDXL-Turbo at 512x512; SDXL-base, Segmind-Vega,
+DreamShaper XL Lightning, SSD-1B, Playground v2.5, FLUX.1-Schnell, and
+FLUX.2-klein-4B at their default sizes; and SD3.0 / SD3.5 with ``-C None``.
+Add ``-H``, ``-W``, and ``-n`` when the pipeline accepts them.
+
+.. code-block:: powershell
+
+   python run.py --model_id amd/stable-diffusion-1.5-amdnpu
+   python run.py --model_id stabilityai/sd-turbo-amdnpu
+   python run.py --model_id stabilityai/sdxl-turbo-amdnpu
+   python run.py --model_id stabilityai/sdxl-base-amdnpu
+   python run.py --model_id amd/segmind-vega-amdnpu
+   python run.py --model_id amd/dreamshaper-xl-lightning-amdnpu
+   python run.py --model_id amd/SSD-1B-amdnpu
+   python run.py --model_id amd/playground-v2.5-1024px-aesthetic-amdnpu
+   python run.py --model_id amd/FLUX.1-schnell-amdnpu
+   python run.py --model_id amd/FLUX.2-klein-4B-amdnpu
+   python run.py -C None --model_id stabilityai/stable-diffusion-3-medium-amdnpu -H 1024 -W 1024 -n 50
+   python run.py -C None --model_id stabilityai/stable-diffusion-3.5-medium-amdnpu -H 1024 -W 1024 -n 50
+
+Pass a custom prompt with ``--prompt``:
+
+.. code-block:: powershell
+
+   python run.py --model_id stabilityai/stable-diffusion-1.5-amdnpu --prompt "Photo of an ultra realistic sailing ship, dramatic light, pale sunrise, cinematic lighting, battered, low angle, trending on artstation, 4k, hyper realistic, focused, extreme details"
+
+Image-to-Image with ControlNet
+-------------------------------
 
 Image-to-image generation takes a prompt and a control image. For SD3.x, select
 the ControlNet type with ``-C`` (``canny``, ``pose``, ``tile``, or ``depth``).
@@ -80,38 +118,8 @@ After copying SD3.0 Canny ControlNet into the SD3.5 layout as required:
 
 For SD3 and SD3.5, ``-O1`` (or ``--optimize_o1``) skips selected DiT denoising steps and shortens inference.
 
-Text-to-Image
-=============
-
-Text-to-image generation uses a text prompt and no control image. The examples
-below cover SD1.5, SD-Turbo, and SDXL-Turbo at 512x512; SDXL-base, Segmind-Vega,
-DreamShaper XL Lightning, SSD-1B, Playground v2.5, FLUX.1-Schnell, and
-FLUX.2-klein-4B at their default sizes; and SD3.0 / SD3.5 with ``-C None``.
-Add ``-H``, ``-W``, and ``-n`` when the pipeline accepts them.
-
-.. code-block:: powershell
-
-   python run.py --model_id amd/stable-diffusion-1.5-amdnpu
-   python run.py --model_id stabilityai/sd-turbo-amdnpu
-   python run.py --model_id stabilityai/sdxl-turbo-amdnpu
-   python run.py --model_id stabilityai/sdxl-base-amdnpu
-   python run.py --model_id amd/segmind-vega-amdnpu
-   python run.py --model_id amd/dreamshaper-xl-lightning-amdnpu
-   python run.py --model_id amd/SSD-1B-amdnpu
-   python run.py --model_id amd/playground-v2.5-1024px-aesthetic-amdnpu
-   python run.py --model_id amd/FLUX.1-schnell-amdnpu
-   python run.py --model_id amd/FLUX.2-klein-4B-amdnpu
-   python run.py -C None --model_id stabilityai/stable-diffusion-3-medium-amdnpu -H 1024 -W 1024 -n 50
-   python run.py -C None --model_id stabilityai/stable-diffusion-3.5-medium-amdnpu -H 1024 -W 1024 -n 50
-
-Pass a custom prompt with ``--prompt``:
-
-.. code-block:: powershell
-
-   python run.py --model_id stabilityai/stable-diffusion-1.5-amdnpu --prompt "Photo of an ultra realistic sailing ship, dramatic light, pale sunrise, cinematic lighting, battered, low angle, trending on artstation, 4k, hyper realistic, focused, extreme details"
-
 Inpainting
-==========
+----------
 
 SD3.0 inpainting (``-C Inpainting``) takes a base image and a mask.
 ``--control_image_path`` and ``--control_mask_path`` accept a local path or a URL.
@@ -144,7 +152,7 @@ What is new in M1.0.3:
 * **Z-Image:** Z-Image-Base is text-to-image at 736x1280. Z-Image-Turbo is text-to-image at
   1024x1024.
 * **Ideogram 4:** text-to-image at 1024x1024 and 512x512.
-* **FLUX.3-Klein:** text-to-image, plus image-to-image with one or two input images, like
+* **Flux.3-Image-Klein:** text-to-image, plus image-to-image with one or two input images, like
   FLUX.2-Klein. It accepts the 11 resolutions in :ref:`dynres`, or any width and height that
   are multiples of 16.
 * **SD3.0 ControlNet and inpainting:** the same 20 resolutions as on Strix and Krackan.
@@ -291,11 +299,11 @@ accepts the 20 resolutions in :ref:`Dynamic resolution (DynRes) <dynres>`.
    python run.py -C canny --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 768 -W 1024 --control_image_path .\ref\canny.jpg
    python run.py -C Inpainting --model_id "amd/stable-diffusion-3-medium-amdnpu-medusa" -H 1024 -W 1024 --prompt "holiday" --control_image_path .\ref\inpainting\origin.jpg --control_mask_path .\ref\inpainting\mask.jpg
 
-**FLUX.2-Klein-4B and FLUX.3-Klein**
+**FLUX.2-Klein-4B and Flux.3-Image-Klein**
 
-FLUX.2-Klein-4B and FLUX.3-Klein each share one repository for text-to-image,
+FLUX.2-Klein-4B and Flux.3-Image-Klein each share one repository for text-to-image,
 one-image edit, and two-image edit. Pass one path to ``--edit_image_path`` for a
-single input, or two paths for two inputs. FLUX.3-Klein accepts the 11 resolutions in
+single input, or two paths for two inputs. Flux.3-Image-Klein accepts the 11 resolutions in
 :ref:`dynres`, or any width and height that are multiples of 16.
 
 .. code-block:: powershell

@@ -70,12 +70,12 @@ Installation Steps
    - `SD3.5 <https://huggingface.co/stabilityai/stable-diffusion-3.5-medium-amdnpu>`_
 
    Medusa (MDS) repositories use the ``-medusa`` suffix. Z-Image-Turbo,
-   Z-Image-Base, FLUX.3-Klein, Ideogram 4, and Wan2.1 are Medusa-only. See
+   Z-Image-Base, Flux.3-Image-Klein, Ideogram 4, and Wan2.1 are Medusa-only. See
    `Medusa (MDS) models`_.
 
    - `SD1.5 <https://huggingface.co/amd/stable-diffusion-1.5-amdnpu-medusa>`_
    - `FLUX.2-Klein-4B <https://huggingface.co/amd/FLUX.2-klein-4B-amdnpu-medusa>`_
-   - `FLUX.3-Klein <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
+   - `Flux.3-Image-Klein <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
    - `Z-Image-Turbo <https://huggingface.co/amd/Z-Image-Turbo-amdnpu-medusa>`_
    - `Z-Image-Base <https://huggingface.co/amd/Z-Image-amdnpu-medusa>`_
    - `Ideogram 4 <https://huggingface.co/amd/ideogram4-amdnpu-medusa>`_
@@ -128,92 +128,77 @@ Installation Steps
 Supported models
 ******************
 
-The first table lists each non-Medusa pipeline's task, default resolution,
-dynamic-resolution (DynRes) presets, and the Hugging Face ``model_id`` to pass
-as ``--model_id``. Where a cell gives both an ``amd`` id and a ``stabilityai``
-id, either one works. Medusa repositories are in `Medusa (MDS) models`_.
+The first table lists each AIE2P pipeline for Strix (STX), Krackan Point (KRK),
+and Gorgon Point (GPT): its task, default resolution, dynamic-resolution
+(DynRes) presets, and the Hugging Face ``model_id`` to pass as ``--model_id``.
+Where a cell gives both an ``amd`` id and a ``stabilityai`` id, either one
+works. Medusa repositories are in `Medusa (MDS) models`_.
 
-.. list-table::
+.. list-table:: AIE2P models (STX, KRK, GPT)
    :header-rows: 1
-   :widths: 8 18 12 22 35
+   :widths: 22 16 28 34
 
-   * - Notes
-     - Model
+   * - Model
      - App
      - Default resolution / DynRes
      - ``model_id`` (AMD Hub; ``stabilityai`` equivalent where applicable)
-   * -
-     - SD1.5
+   * - SD1.5
      - t2i
      - 512x512
      - ``amd/stable-diffusion-1.5-amdnpu``
-   * - New
-     - SD1.5
+   * - SD1.5
      - i2i-canny
      - 512x512
      - ``amd/sd1.5-controlnet-canny-amdnpu``
-   * -
-     - SD-Turbo
+   * - SD-Turbo
      - t2i
      - 512x512
      - ``amd/sd-turbo-amdnpu`` (or ``stabilityai/sd-turbo-amdnpu``)
-   * -
-     - SDXL-Turbo
+   * - SDXL-Turbo
      - t2i
      - 512x512, 5x DynRes
      - ``amd/sdxl-turbo-amdnpu`` (or ``stabilityai/sdxl-turbo-amdnpu``)
-   * -
-     - SDXL-base
+   * - SDXL-base
      - t2i
      - 1024x1024, 20x DynRes
      - ``amd/sdxl-base-amdnpu`` (or ``stabilityai/sdxl-base-amdnpu``)
-   * -
-     - Segmind-Vega
+   * - Segmind-Vega
      - t2i / i2i
      - 1024x1024
      - ``amd/segmind-vega-amdnpu``
-   * - New
-     - DreamShaper XL Lightning
+   * - DreamShaper XL Lightning
      - t2i
      - 1024x1024, 20x DynRes
      - ``amd/dreamshaper-xl-lightning-amdnpu``
-   * - New
-     - SSD-1B
+   * - SSD-1B
      - t2i
      - 1024x1024, 20x DynRes
      - ``amd/SSD-1B-amdnpu``
-   * - New
-     - Playground v2.5
+   * - Playground v2.5
      - t2i
      - 1024x1024, 20x DynRes
      - ``amd/playground-v2.5-1024px-aesthetic-amdnpu``
-   * - New
-     - FLUX.1-Schnell
+   * - FLUX.1-Schnell
      - t2i
      - 1024x1024, 20x DynRes
      - ``amd/FLUX.1-schnell-amdnpu``
-   * - New
-     - FLUX.2-klein-4B
+   * - FLUX.2-klein-4B
      - t2i
      - 1024x1024
      - ``amd/FLUX.2-klein-4B-amdnpu``
-   * -
-     - SD3.0
+   * - SD3.0
      - t2i / ControlNet / Depth / Canny / Pose / Tile
      - 512x512 (t2i default), 20x DynRes where applicable
      - ``stabilityai/stable-diffusion-3-medium-amdnpu``
-   * - New
-     - SD3.0
+   * - SD3.0
      - i2i-inpainting
      - 1024x1024
      - ``stabilityai/stable-diffusion-3-medium-amdnpu``
-   * -
-     - SD3.5
+   * - SD3.5
      - t2i / ControlNet
      - 512x512 (t2i default), 20x DynRes where applicable
      - ``stabilityai/stable-diffusion-3.5-medium-amdnpu``
-   * -
-     - SD3.5-ControlNet (Canny)
+   * - SD3.5-ControlNet (Canny)
      - i2i-canny
      - 512x512, 20x DynRes
      - Uses SD3.5 weights plus SD3.0 Canny ControlNet assets (see below)
@@ -227,7 +212,7 @@ Medusa (MDS) models
 ===================
 
 On Medusa (MDS), pass a ``model_id`` that ends with ``-medusa``. Z-Image-Turbo,
-Z-Image-Base, FLUX.3-Klein, Ideogram 4, and Wan2.1 are available only on
+Z-Image-Base, Flux.3-Image-Klein, Ideogram 4, and Wan2.1 are available only on
 Medusa. Resolutions are width x height. Default steps are the ``-n`` value.
 Commands are in :ref:`medusa-models`.
 
@@ -256,7 +241,7 @@ Commands are in :ref:`medusa-models`.
      - Yes
      - 4
      - `amd/FLUX.2-klein-4B-amdnpu-medusa <https://huggingface.co/amd/FLUX.2-klein-4B-amdnpu-medusa>`_
-   * - FLUX.3-Klein
+   * - Flux.3-Image-Klein
      - t2i, i2i (1 or 2 inputs)
      - 1024x1024
      - Yes (11 resolutions, or multiple of 16)
@@ -366,7 +351,7 @@ Medusa models support LoRA:
 
 * SDXL-Base, SDXL-Turbo, SSD-1B, DreamShaper XL Lightning, Playground v2.5, and
   Segmind-Vega
-* FLUX.1-Schnell, FLUX.2-Klein-4B, and FLUX.3-Klein
+* FLUX.1-Schnell, FLUX.2-Klein-4B, and Flux.3-Image-Klein
 * Z-Image-Turbo and Z-Image-Base
 
 SD1.5 does not support LoRA. Commands are in :ref:`medusa-lora`.
@@ -381,7 +366,7 @@ Pass width and height with ``-W`` and ``-H``. For example, 1152x928 is
 
 SDXL-Turbo accepts the 5 resolutions below. Medusa Ideogram 4 accepts only
 1024x1024 and 512x512. Medusa FLUX.2-Klein-4B accepts the 20 resolutions and the
-11 sizes in the table after the 20-resolution table. Medusa FLUX.3-Klein accepts
+11 sizes in the table after the 20-resolution table. Medusa Flux.3-Image-Klein accepts
 the 11 sizes, or any width and height that are multiples of 16. The 11 sizes apply
 to text-to-image and image-to-image. Other DynRes
 pipelines, including Medusa SD3.0, accept the 20.
@@ -432,7 +417,7 @@ Four base sizes, with the same five aspect ratios at each size:
      - 448x768
      - 576x1024
 
-**11 resolutions (Medusa FLUX.2-Klein-4B and FLUX.3-Klein)**
+**11 resolutions (Medusa FLUX.2-Klein-4B and Flux.3-Image-Klein)**
 
 Each size is about 1 megapixel (1 MP), with a different aspect ratio. For
 FLUX.2-Klein-4B, these sizes are in addition to the 20 above.
