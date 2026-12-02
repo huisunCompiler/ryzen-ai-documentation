@@ -231,7 +231,7 @@ Z-Image-Base, FLUX.3-Klein, Ideogram 4, and Wan2.1 are available only on
 Medusa. Resolutions are width x height. Default steps are the ``-n`` value.
 Commands are in :ref:`medusa-models`.
 
-.. list-table:: Medusa M1.0.3-Beta models
+.. list-table:: Medusa M1.0.3 models
    :header-rows: 1
    :widths: 17 13 11 13 8 10 28
 
@@ -259,7 +259,7 @@ Commands are in :ref:`medusa-models`.
    * - FLUX.3-Klein
      - t2i, i2i (1 or 2 inputs)
      - 1024x1024
-     - Yes (any multiple of 16)
+     - Yes (11 resolutions, or multiple of 16)
      - Yes
      - 16
      - `amd/flux-3-image-klein-amdnpu-medusa <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
@@ -355,6 +355,22 @@ Commands are in :ref:`medusa-models`.
      - 8
      - `amd/stable-diffusion-3.5-medium-amdnpu-medusa <https://huggingface.co/amd/stable-diffusion-3.5-medium-amdnpu-medusa>`_
 
+.. _medusa-lora-support:
+
+LoRA on Medusa
+--------------
+
+LoRA is supported only on the Medusa NPU. Use ``--lora_path`` for one or more
+``.safetensors`` files and ``--lora_scale`` for their strength. The following
+Medusa models support LoRA:
+
+* SDXL-Base, SDXL-Turbo, SSD-1B, DreamShaper XL Lightning, Playground v2.5, and
+  Segmind-Vega
+* FLUX.1-Schnell, FLUX.2-Klein-4B, and FLUX.3-Klein
+* Z-Image-Turbo and Z-Image-Base
+
+SD1.5 does not support LoRA. Commands are in :ref:`medusa-lora`.
+
 .. _dynres:
 
 Dynamic resolution (DynRes)
@@ -364,11 +380,11 @@ Pass width and height with ``-W`` and ``-H``. For example, 1152x928 is
 ``-W 1152 -H 928``. Every side is a multiple of 32, and the batch size is 1.
 
 SDXL-Turbo accepts the 5 resolutions below. Medusa Ideogram 4 accepts only
-1024x1024 and 512x512. Medusa FLUX.3-Klein accepts any width and height that
-are multiples of 16, up to 1024x1024 pixels in area; the pipeline keeps the
-aspect ratio and may reduce a size to fit the NPU limits. Every other DynRes
-pipeline, including Medusa SD3.0, accepts the 20. Medusa FLUX.2-Klein-4B also
-accepts the 11 sizes after that table, for text-to-image and for image-to-image.
+1024x1024 and 512x512. Medusa FLUX.2-Klein-4B accepts the 20 resolutions and the
+11 sizes in the table after the 20-resolution table. Medusa FLUX.3-Klein accepts
+the 11 sizes, or any width and height that are multiples of 16. The 11 sizes apply
+to text-to-image and image-to-image. Other DynRes
+pipelines, including Medusa SD3.0, accept the 20.
 The Medusa model table in :ref:`medusa-supported-models` shows which set each
 Medusa model uses.
 
@@ -416,9 +432,10 @@ Four base sizes, with the same five aspect ratios at each size:
      - 448x768
      - 576x1024
 
-**11 resolutions (Medusa FLUX.2-Klein-4B)**
+**11 resolutions (Medusa FLUX.2-Klein-4B and FLUX.3-Klein)**
 
-These sizes are in addition to the 20 above.
+Each size is about 1 megapixel (1 MP), with a different aspect ratio. For
+FLUX.2-Klein-4B, these sizes are in addition to the 20 above.
 
 .. list-table:: 11 resolutions (width x height)
    :header-rows: 1

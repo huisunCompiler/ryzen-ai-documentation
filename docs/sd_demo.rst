@@ -24,7 +24,7 @@ Each example calls ``run.py`` and passes a Hugging Face model id with
 ``--model_id``. Flag details are in the ``README.md`` file in the ``GenAI-SD``
 directory.
 
-Medusa M1.0.3-Beta adds its own public NPU models, including Wan2.1 text-to-video,
+Medusa M1.0.3 adds its own public NPU models, including Wan2.1 text-to-video,
 Z-Image, Ideogram 4, and FLUX.3-Klein, plus SD3.0 ControlNet and inpainting,
 dynamic resolution, NPU preemption, and ComfyUI support. See
 :ref:`medusa-models`.
@@ -130,14 +130,14 @@ See the `AMD SD Sandbox GitHub repository <https://github.com/amd/sd-sandbox>`_.
 
 .. _medusa-models:
 
-Medusa platform models (M1.0.3-Beta)
+Medusa platform models (M1.0.3)
 =====================================
 
-Medusa M1.0.3-Beta provides NPU-tuned Stable Diffusion pipelines for the Medusa
+Medusa M1.0.3 provides NPU-tuned Stable Diffusion pipelines for the Medusa
 platform. The models are public Hugging Face repositories, and each one follows
 the Hugging Face license on its model card.
 
-What is new in M1.0.3-Beta:
+What is new in M1.0.3:
 
 * **Wan2.1-T2V-1.3B text-to-video:** the DiT runs on the NPU. The pipeline generates 480P
   (832x480) video of 81 frames at 16 fps, about 5 s, and saves it as an MP4 file.
@@ -145,10 +145,13 @@ What is new in M1.0.3-Beta:
   1024x1024.
 * **Ideogram 4:** text-to-image at 1024x1024 and 512x512.
 * **FLUX.3-Klein:** text-to-image, plus image-to-image with one or two input images, like
-  FLUX.2-Klein. Any width and height that are multiples of 16 are accepted.
+  FLUX.2-Klein. It accepts the 11 resolutions in :ref:`dynres`, or any width and height that
+  are multiples of 16.
 * **SD3.0 ControlNet and inpainting:** the same 20 resolutions as on Strix and Krackan.
 * **ComfyUI:** the GenAI-SD nodes and the NPU Monitor node install into ComfyUI with one
   script. See `Running in ComfyUI`_.
+* **LoRA:** on Medusa, the models listed in :ref:`medusa-lora-support` accept LoRA files with
+  ``--lora_path`` and ``--lora_scale``. See :ref:`medusa-lora`.
 * **Dynamic resolution:** most pipelines accept several resolutions and aspect ratios. See :ref:`Dynamic resolution (DynRes) <dynres>`.
 * **Preemption:** all Medusa pipelines support NPU preemption. A request waits at most 100 ms at DPM1 (480 MHz). See `Preemption`_.
 * **Model cache:** set ``RYZENAI_GENAI_SD_MODELS_ROOT`` to download and load models from another directory. See :ref:`installation-steps`.
@@ -158,7 +161,7 @@ What is new in M1.0.3-Beta:
 Installation steps (Medusa)
 ---------------------------
 
-Install Medusa M1.0.3-Beta with the Ryzen AI 1.9.5 installer. Activate the
+Install Medusa M1.0.3 with the Ryzen AI 1.9.5 installer. Activate the
 environment and set the model cache as described in :ref:`installation-steps`.
 ``run.py`` is in ``GenAI-SD\test``.
 
@@ -196,7 +199,7 @@ A preemption request waits at most 100 ms at DPM1 (480 MHz).
 
 .. _medusa-running:
 
-Running Medusa Models (M1.0.3-Beta)
+Running Medusa Models (M1.0.3)
 -----------------------------------
 
 Run the commands below from ``GenAI-SD\test`` after activating the environment
@@ -292,8 +295,8 @@ accepts the 20 resolutions in :ref:`Dynamic resolution (DynRes) <dynres>`.
 
 FLUX.2-Klein-4B and FLUX.3-Klein each share one repository for text-to-image,
 one-image edit, and two-image edit. Pass one path to ``--edit_image_path`` for a
-single input, or two paths for two inputs. FLUX.3-Klein accepts any width and height
-that are multiples of 16, up to 1024x1024 pixels in area.
+single input, or two paths for two inputs. FLUX.3-Klein accepts the 11 resolutions in
+:ref:`dynres`, or any width and height that are multiples of 16.
 
 .. code-block:: powershell
 
@@ -304,7 +307,7 @@ that are multiples of 16, up to 1024x1024 pixels in area.
    python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "A beautiful anime girl with long silver hair and blue eyes, wearing a flowing white dress, standing in a field of flowers under a golden sunset."
    python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "Change the dress to red" --edit_image_path ".\assets\flux2_img2.png"
    python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 1024 -W 1024 --prompt "Replace the astronaut in image 1 with the girl in image 2" --edit_image_path ".\assets\flux2_img1.png" ".\assets\flux2_img2.png"
-   python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 720 -W 1280 --prompt "A beautiful anime girl with long silver hair and blue eyes, wearing a flowing white dress, standing in a field of flowers under a golden sunset."
+   python run.py --model_id "amd/flux-3-image-klein-amdnpu-medusa" -H 864 -W 1280 --prompt "A beautiful anime girl with long silver hair and blue eyes, wearing a flowing white dress, standing in a field of flowers under a golden sunset."
 
 **Segmind-Vega (i2i, no ControlNet path)**
 
@@ -320,6 +323,24 @@ the result.
 
    ``test\assets`` and ``test\ref`` hold images for several examples. Medusa commands
    use only the paths shown above.
+
+.. _medusa-lora:
+
+LoRA
+----
+
+LoRA runs only on the Medusa NPU. Pass one or more ``.safetensors`` files with
+``--lora_path``. Pass a strength with ``--lora_scale``. The default is 1.0. One
+scale applies to every file, or you can give one scale per file. The models that
+support LoRA are listed in :ref:`medusa-lora-support`.
+
+.. code-block:: powershell
+
+   python run.py --model_id "amd/sdxl-base-amdnpu-medusa" -n 30 -H 1024 -W 1024 --prompt "a portrait, oil painting" --lora_path "<path to LoRA .safetensors>" --lora_scale 0.8
+   python run.py --model_id "amd/Z-Image-Turbo-amdnpu-medusa" -H 1024 -W 1024 -n 9 --guidance_scale 0.0 --seed 42 --prompt "a portrait, oil painting" --lora_path "<path to LoRA .safetensors>" --lora_scale 0.8
+
+The first run with a new LoRA takes longer, because the LoRA is merged into the model.
+Later runs with the same LoRA take the normal time.
 
 Output logs
 -----------
@@ -363,6 +384,10 @@ Wire the nodes as **Load GenAI-SD NPU Pipeline**, then **GenAI-SD NPU Sampler**,
 **Save Image**. In the loader, ``model_id`` and ``mode`` are the same as
 ``run.py --model_id`` and ``-C``, so a ``model_id`` that works with ``run.py`` works
 here.
+
+The **GenAI-SD LoRA** node adds LoRA files to the loaded pipeline. Put the LoRA files in
+``<ComfyUI>\models\loras``. Two Medusa example workflows use LoRA: ``medusa_sdxl_base_lora``
+and ``medusa_z_image_turbo_lora``.
 
 The NPU Monitor node shows live NPU utilization and memory on the canvas. Its
 **Release** button frees the NPU models that the GenAI-SD loader holds. The next run
