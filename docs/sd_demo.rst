@@ -150,7 +150,7 @@ What is new in M1.0.3-Beta:
 * **ComfyUI:** the GenAI-SD nodes and the NPU Monitor node install into ComfyUI with one
   script. See `Running in ComfyUI`_.
 * **Dynamic resolution:** most pipelines accept several resolutions and aspect ratios. See :ref:`Dynamic resolution (DynRes) <dynres>`.
-* **Preemption:** most pipelines can yield the NPU to another workload. A request waits at most 100 ms at DPM1 (480 MHz). See `Preemption`_.
+* **Preemption:** all Medusa pipelines support NPU preemption. A request waits at most 100 ms at DPM1 (480 MHz). See `Preemption`_.
 * **Model cache:** set ``RYZENAI_GENAI_SD_MODELS_ROOT`` to download and load models from another directory. See :ref:`installation-steps`.
 
 .. _medusa-installation:
@@ -188,10 +188,9 @@ environment and set the model cache as described in :ref:`installation-steps`.
 Preemption
 ----------
 
-Models marked "Yes" in the Preemption column of :ref:`medusa-supported-models`
-can be interrupted so the NPU can run another workload, then resumed. This
-includes Wan2.1, Z-Image-Base, Ideogram 4, and SD3.0. SD1.5, FLUX.3-Klein, and
-Z-Image-Turbo do not support preemption in M1.0.3-Beta.
+All Medusa models in :ref:`medusa-supported-models` support preemption. A
+preemption request can interrupt the running workload so the NPU can run another
+one, then resume it.
 
 A preemption request waits at most 100 ms at DPM1 (480 MHz).
 

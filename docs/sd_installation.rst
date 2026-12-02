@@ -246,7 +246,7 @@ Commands are in :ref:`medusa-models`.
      - t2i
      - 512x512
      - No
-     - No
+     - Yes
      - 20
      - `amd/stable-diffusion-1.5-amdnpu-medusa <https://huggingface.co/amd/stable-diffusion-1.5-amdnpu-medusa>`_
    * - FLUX.2-Klein-4B
@@ -260,14 +260,14 @@ Commands are in :ref:`medusa-models`.
      - t2i, i2i (1 or 2 inputs)
      - 1024x1024
      - Yes (any multiple of 16)
-     - No
+     - Yes
      - 16
      - `amd/flux-3-image-klein-amdnpu-medusa <https://huggingface.co/amd/flux-3-image-klein-amdnpu-medusa>`_
    * - Z-Image-Turbo
      - t2i
      - 1024x1024
      - No
-     - No
+     - Yes
      - 9
      - `amd/Z-Image-Turbo-amdnpu-medusa <https://huggingface.co/amd/Z-Image-Turbo-amdnpu-medusa>`_
    * - Z-Image-Base
